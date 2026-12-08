@@ -25,7 +25,7 @@ MAX_FILE_SIZE_BYTES=MAX_FILE_SIZE_MB*1024*1024
 #Supported MIME types and their short names
 
 SUPPORTED_MIME_TYPES = {
-    'aplication/pdf': 'pdf',
+    'application/pdf': 'pdf',
     'application/msword': 'doc',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
 

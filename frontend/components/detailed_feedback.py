@@ -7,17 +7,30 @@ from frontend.components._helpers import get_severity_style
 
 SEVERITY_ORDER = ["critical", "high", "medium", "low"]
 
+SEVERITY_ALIASES = {
+    "critical": "critical", "severe": "critical", "blocker": "critical",
+    "high": "high", "major": "high", "error": "high",
+    "medium": "medium", "moderate": "medium", "warning": "medium",
+    "low": "low", "minor": "low", "info": "low", "suggestion": "low",
+}
+
+
+def _normalize_severity(value: Any) -> str:
+    raw = str(value or "low").strip().lower()
+    return SEVERITY_ALIASES.get(raw, "medium")  # unknown words land in Medium
+
 
 def _group_by_severity(issues: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     grouped: Dict[str, List[Dict[str, Any]]] = {level: [] for level in SEVERITY_ORDER}
     for issue in issues:
-        level = (issue.get("severity_level") or "low").lower()
-        grouped.setdefault(level, []).append(issue)
+        grouped[_normalize_severity(issue.get("severity_level"))].append(issue)
     return grouped
 
 
 def _render_issue(issue: Dict[str, Any]) -> None:
-    icon, text_color, bg_color = get_severity_style(issue.get("severity_level"))
+    icon, text_color, bg_color = get_severity_style(
+        _normalize_severity(issue.get("severity_level"))
+    )
     title = issue.get("issue_title", "Untitled issue")
     impact = issue.get("ats_impact", "")
     explanation = issue.get("explanation", "")
